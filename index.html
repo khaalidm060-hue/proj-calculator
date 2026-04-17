@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>iPhone Calculator</title>
+
+<style>
+body{
+  margin:0;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:#111;
+  font-family:Arial;
+}
+
+/* Calculator container */
+.calculator{
+  width:320px;
+  background:#000;
+  border-radius:30px;
+  padding:15px;
+  box-shadow:0 0 20px rgba(255,255,255,0.1);
+}
+
+/* Display */
+.display{
+  height:80px;
+  color:white;
+  font-size:32px;
+  text-align:right;
+  padding:10px;
+  overflow-x:auto;
+}
+
+/* Buttons grid */
+.buttons{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:10px;
+}
+
+/* Buttons */
+button{
+  height:65px;
+  border:none;
+  border-radius:50%;
+  font-size:22px;
+  cursor:pointer;
+  transition:0.15s;
+}
+
+/* Animation when clicked */
+button:active{
+  transform:scale(0.9);
+  opacity:0.7;
+}
+
+/* Colors like iPhone */
+.gray{background:#a5a5a5;color:black;}
+.dark{background:#333;color:white;}
+.orange{background:#ff9f0a;color:white;}
+
+/* History box */
+.history{
+  color:#aaa;
+  font-size:14px;
+  height:60px;
+  overflow-y:auto;
+  margin-bottom:10px;
+  border-bottom:1px solid #222;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+
+  <!-- HISTORY -->
+  <div class="history" id="history"></div>
+
+  <!-- DISPLAY -->
+  <div class="display" id="display">0</div>
+
+  <!-- BUTTONS -->
+  <div class="buttons">
+
+    <button class="gray" onclick="clearAll()">AC</button>
+    <button class="gray" onclick="backspace()">⌫</button>
+    <button class="gray" onclick="press('%')">%</button>
+    <button class="orange" onclick="press('/')">÷</button>
+
+    <button class="dark" onclick="press('7')">7</button>
+    <button class="dark" onclick="press('8')">8</button>
+    <button class="dark" onclick="press('9')">9</button>
+    <button class="orange" onclick="press('*')">×</button>
+
+    <button class="dark" onclick="press('4')">4</button>
+    <button class="dark" onclick="press('5')">5</button>
+    <button class="dark" onclick="press('6')">6</button>
+    <button class="orange" onclick="press('-')">−</button>
+
+    <button class="dark" onclick="press('1')">1</button>
+    <button class="dark" onclick="press('2')">2</button>
+    <button class="dark" onclick="press('3')">3</button>
+    <button class="orange" onclick="press('+')">+</button>
+
+    <button class="dark" onclick="press('0')" style="grid-column:span 2;">0</button>
+    <button class="dark" onclick="press('.')">.</button>
+    <button class="orange" onclick="calculate()">=</button>
+
+  </div>
+</div>
+
+<script>
+let display = document.getElementById("display");
+let historyBox = document.getElementById("history");
+let current = "";
+
+/* 🔊 Sound function */
+function playSound(){
+  let ctx = new (window.AudioContext || window.webkitAudioContext)();
+  let oscillator = ctx.createOscillator();
+  oscillator.type = "sine";
+  oscillator.frequency.setValueAtTime(600, ctx.currentTime);
+  oscillator.connect(ctx.destination);
+  oscillator.start();
+  oscillator.stop(ctx.currentTime + 0.05);
+}
+
+/* Press button */
+function press(val){
+  playSound();
+  if(display.innerText === "0"){
+    display.innerText = val;
+  } else {
+    display.innerText += val;
+  }
+}
+
+/* Clear */
+function clearAll(){
+  playSound();
+  display.innerText = "0";
+}
+
+/* Backspace */
+function backspace(){
+  playSound();
+  display.innerText = display.innerText.slice(0,-1);
+  if(display.innerText === "") display.innerText = "0";
+}
+
+/* Calculate */
+function calculate(){
+  playSound();
+  try{
+    let result = eval(display.innerText);
+    
+    // Add to history
+    historyBox.innerHTML += display.innerText + " = " + result + "<br>";
+
+    display.innerText = result;
+  } catch{
+    display.innerText = "Error";
+  }
+}
+</script>
+
+</body>
+</html>
